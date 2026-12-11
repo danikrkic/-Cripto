@@ -204,7 +204,7 @@ El padding, cuando sea necesario, se manejará fuera de los algoritmos.
 
 ## Tecnologías utilizadas
 
-- Java.
+- Java 21 (LTS).
 - Java Swing (para la futura interfaz gráfica).
 - BufferedImage.
 - ImageIO.
@@ -213,7 +213,7 @@ El padding, cuando sea necesario, se manejará fuera de los algoritmos.
 
 ## Requisitos
 
-- Tener instalado el JDK de Java.
+- Tener instalado el JDK 21 o superior (por ejemplo, Eclipse Temurin 21). Verificar con `java -version` y `javac -version`.
 - Contar con una imagen llamada imagen.png para realizar las pruebas.
 - Tener los archivos Java dentro de la misma carpeta.
 
@@ -222,8 +222,10 @@ El padding, cuando sea necesario, se manejará fuera de los algoritmos.
 Compilar los archivos:
 
 ```bash
-javac *.java
+javac --release 21 *.java
 ```
+
+La opción `--release 21` garantiza que el código se compile contra la API de Java 21, aunque se use un JDK más nuevo.
 
 Ejecutar el programa:
 
