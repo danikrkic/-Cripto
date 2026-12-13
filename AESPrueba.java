@@ -37,6 +37,40 @@ public class AESPrueba {
                     && !Arrays.equals(completos, cifrados));
         }
 
+        System.out.println("\n== Padding PKCS#7 ==");
+        HexFormat hex = HexFormat.of();
+        verificar("13 bytes -> se agregan 03 03 03",
+            hex.formatHex(AES.agregarPadding(new byte[13])).endsWith("030303")
+                && AES.agregarPadding(new byte[13]).length == 16);
+        verificar("16 bytes -> se agrega un bloque completo de 0x10",
+            AES.agregarPadding(new byte[16]).length == 32
+                && hex.formatHex(AES.agregarPadding(new byte[16])).endsWith("10".repeat(16)));
+        for (int largo : new int[] {0, 1, 15, 16, 17, 31, 32}) {
+            byte[] original = new byte[largo];
+            Arrays.fill(original, (byte) 0x41);
+            byte[] conPadding = AES.agregarPadding(original);
+            verificar(largo + " bytes: múltiplo de 16 y se recupera igual",
+                conPadding.length % 16 == 0
+                    && Arrays.equals(original, AES.quitarPadding(conPadding)));
+        }
+
+        System.out.println("\n== Imagen COMPLETA con padding (" + datos.length + " bytes) ==");
+        AES aesImagen = new AES(AES.generarLlave(256));
+        byte[] ecb = Modos.ECB(AES.agregarPadding(datos), aesImagen, true);
+        verificar("ECB cifra y recupera la imagen completa",
+            Arrays.equals(datos, AES.quitarPadding(Modos.ECB(ecb, aesImagen, false))));
+        byte[] iv = Modos.generarIV(aesImagen.tamBloque());
+        byte[] cbc = Modos.CBC(AES.agregarPadding(datos), aesImagen, iv, true);
+        verificar("CBC cifra y recupera la imagen completa",
+            Arrays.equals(datos, AES.quitarPadding(Modos.CBC(cbc, aesImagen, iv, false))));
+
+        System.out.println("\n== Rechazo de padding corrupto ==");
+        rechazarPadding("último byte 00", bloqueQueTermina("00"));
+        rechazarPadding("último byte 11 (17, más que un bloque)", bloqueQueTermina("11"));
+        rechazarPadding("último byte ff", bloqueQueTermina("ff"));
+        rechazarPadding("dice 02 pero el anterior no es 02", bloqueQueTermina("0102"));
+        rechazarPadding("dice 03 pero solo hay 03 03", bloqueQueTermina("070303"));
+
         System.out.println("\n== Validación de llaves ==");
         esperarRechazo("llave null", null);
         esperarRechazo("llave vacía", new byte[0]);
@@ -69,6 +103,27 @@ public class AESPrueba {
             verificar(caso + " es rechazada (" + e.getMessage() + ")", true);
         } catch (Exception e) {
             verificar(caso + " es rechazada con IllegalArgumentException, no "
+                + e.getClass().getSimpleName(), false);
+        }
+    }
+
+    // Bloque de 16 bytes con 0x41 ('A') al inicio y los bytes finales indicados en hex
+    private static byte[] bloqueQueTermina(String finalHex) {
+        byte[] fin = HexFormat.of().parseHex(finalHex);
+        byte[] bloque = new byte[16];
+        Arrays.fill(bloque, (byte) 0x41);
+        System.arraycopy(fin, 0, bloque, 16 - fin.length, fin.length);
+        return bloque;
+    }
+
+    private static void rechazarPadding(String caso, byte[] datos) {
+        try {
+            AES.quitarPadding(datos);
+            verificar(caso + " es rechazado", false);
+        } catch (IllegalArgumentException e) {
+            verificar(caso + " es rechazado (" + e.getMessage() + ")", true);
+        } catch (Exception e) {
+            verificar(caso + " es rechazado con IllegalArgumentException, no "
                 + e.getClass().getSimpleName(), false);
         }
     }
