@@ -1,7 +1,6 @@
 import java.security.GeneralSecurityException;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
-import java.util.Arrays;
 import java.util.HexFormat;
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
@@ -88,46 +87,30 @@ public class AES implements CifradoBloque {
         return descifrador.doFinal(bloque);
     }
 
-    // ===== Padding PKCS#7 para AES (se usa con ECB y CBC; CFB no lo necesita) =====
-    // Uso:  cifrar    -> Modos.CBC(AES.agregarPadding(datos), aes, iv, true)
-    //       descifrar -> AES.quitarPadding(Modos.CBC(cifrados, aes, iv, false))
-
-    // Agrega de 1 a 16 bytes; cada byte agregado vale la cantidad agregada.
-    // Si los datos ya miden un múltiplo de 16, se agrega un bloque completo (16 bytes 0x10)
-    // para que al quitarlo nunca haya ambigüedad.
+    // Agregar padding PKCS#7 utilizando la clase compartida
     public static byte[] agregarPadding(byte[] datos) {
-        if (datos == null) {
-            throw new IllegalArgumentException("Los datos no pueden ser nulos");
-        }
-        int relleno = TAM_BLOQUE - (datos.length % TAM_BLOQUE);
-        byte[] resultado = Arrays.copyOf(datos, datos.length + relleno);
-        Arrays.fill(resultado, datos.length, resultado.length, (byte) relleno);
-        return resultado;
-    }
 
-    // Quita el padding PKCS#7 leyendo el último byte, que indica cuántos bytes se agregaron
-    public static byte[] quitarPadding(byte[] datos) {
-        if (datos == null || datos.length == 0 || datos.length % TAM_BLOQUE != 0) {
+        if (datos == null) {
             throw new IllegalArgumentException(
-                "Los datos con padding deben medir un múltiplo de " + TAM_BLOQUE + " bytes"
+                "Los datos no pueden ser nulos"
             );
         }
-        int relleno = datos[datos.length - 1] & 0xFF;   // & 0xFF: leerlo como 0..255
 
-        // Revisión 1: el relleno debe estar entre 1 y 16
-if (relleno < 1 || relleno > TAM_BLOQUE) {
-    throw new IllegalArgumentException("Padding inválido");
-}
-
-// Revisión 2: los últimos 'relleno' bytes deben valer todos 'relleno'
-for (int i = datos.length - relleno; i < datos.length; i++) {
-    if ((datos[i] & 0xFF) != relleno) {
-        throw new IllegalArgumentException("Padding inválido");
+        return Padding.agregar(datos, TAM_BLOQUE);
     }
-}
 
-        return Arrays.copyOf(datos, datos.length - relleno);
+    // Eliminar y validar el padding PKCS#7
+    public static byte[] quitarPadding(byte[] datos) {
+
+        if (datos == null) {
+            throw new IllegalArgumentException(
+                "Los datos no pueden ser nulos"
+            );
+        }
+
+        return Padding.quitar(datos, TAM_BLOQUE);
     }
+
 
     private void validarBloque(byte[] bloque) {
         if (bloque == null || bloque.length != TAM_BLOQUE) {
