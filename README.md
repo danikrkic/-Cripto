@@ -2,7 +2,7 @@
 
 Proyecto final de Introducción a la Criptografía. Permite cifrar y descifrar archivos de imagen mediante Hill, DES, AES y RSA, generar y validar llaves, conservar los datos cifrados y verificar la recuperación mediante SHA-256.
 
-**Estado:** núcleo criptográfico y menú de terminal funcionales. Interfaz gráfica general pendiente de integración.
+**Estado:** núcleo criptográfico, interfaz gráfica (Swing) y menú de terminal funcionales.
 
 ## Requisitos
 
@@ -49,11 +49,13 @@ La extracción RGB y las dimensiones sirven para análisis y visualización. No 
 | ArchivoCifrado.java | Formato binario, lectura, escritura y validación estructural. |
 | GestorCifrado.java | Coordina cifrado y descifrado, modos, llaves y comprobación de recuperación. |
 | Visualizacion.java | Previsualización de los bytes cifrados. |
+| Ventana.java | Interfaz gráfica Swing: carga de imagen, configuración, llaves, cifrado, descifrado y verificación SHA-256. |
 | Main.java | Menú de terminal de demostración. |
 | AESPrueba.java, DESPrueba.java, RSAPrueba.java | Pruebas de algoritmos individuales. |
 | PruebaModos.java, PruebaArchivos.java, PruebaGeneral.java, PruebaFinal.java | Pruebas de integración y validaciones. |
+| PruebaVentana.java | Prueba de la interfaz gráfica: pulsa los botones reales con todos los algoritmos, modos y formatos. |
 
-La interfaz gráfica deberá llamar a GestorCifrado y los servicios compartidos, sin duplicar la lógica de los algoritmos. Se conserva el trabajo de los integrantes en el historial de Git.
+La interfaz gráfica llama a GestorCifrado y los servicios compartidos, sin duplicar la lógica de los algoritmos. Se conserva el trabajo de los integrantes en el historial de Git.
 
 ## Compilación y ejecución
 
@@ -63,16 +65,31 @@ Desde la raíz del repositorio, en PowerShell:
 New-Item -ItemType Directory -Force -Path .\build | Out-Null
 $fuentes = @(Get-ChildItem -File -Filter *.java | ForEach-Object { $_.FullName })
 javac -encoding UTF-8 --release 21 -d .\build @fuentes
-if ($LASTEXITCODE -eq 0) { java -cp .\build Main }
+if ($LASTEXITCODE -eq 0) { java -cp .\build Ventana }
 ```
+
+`Ventana` abre la interfaz gráfica. Para usar el menú de terminal, ejecutar `java -cp .\build Main`.
 
 En Linux o macOS:
 
 ```bash
 mkdir -p build
 javac -encoding UTF-8 --release 21 -d build *.java
-java -cp build Main
+java -cp build Ventana
 ```
+
+### Interfaz gráfica
+
+La ventana se organiza en los módulos pedidos:
+
+1. **Imagen:** seleccionar BMP, PNG, JPG o JPEG; muestra formato real, dimensiones, tamaño en bytes y tamaño de la secuencia RGB. Al pasar el cursor sobre la imagen se muestran los componentes RGB del píxel.
+2. **Configuración:** algoritmo (Hill, DES, AES, RSA), modo (ECB, CBC, CFB; RSA usa OAEP) y tamaño de llave.
+3. **Llave:** generar, escribir en hexadecimal, cargar y guardar. La llave se valida mientras se escribe; para Hill se muestra la matriz. Para RSA se genera el par y se cargan por separado la pública y la privada.
+4. **Cifrar y descifrar:** cifrar, guardar el `.cripto`, abrir un `.cripto`, descifrar y guardar la imagen recuperada.
+
+Las imágenes original, cifrada (vista de los bytes) y recuperada se muestran lado a lado. La sección "Verificación SHA-256" compara el hash de la imagen original, el guardado en el `.cripto` y el de la imagen recuperada, e indica cuántos píxeles difieren. Las operaciones largas (RSA de 3072/4096 bits) corren en segundo plano con una barra de progreso.
+
+### Menú de terminal
 
 El menú permite generar llaves, cifrar, descifrar, consultar imágenes y archivos cifrados y guardar vistas previas. Para no llenar el repositorio con resultados, ejecutar desde otra carpeta de trabajo usando la ruta absoluta del directorio build como classpath.
 
@@ -175,7 +192,10 @@ java -cp .\build PruebaModos
 java -cp .\build PruebaArchivos
 java -cp .\build PruebaGeneral
 java -cp .\build PruebaFinal
+java -cp .\build PruebaVentana
 ```
+
+PruebaVentana usa `imagen.png`, abre la interfaz sin mostrarla y pulsa sus botones reales: 27 flujos completos (Hill y DES en ECB/CBC/CFB; AES-128/192/256 en ECB/CBC/CFB; RSA-2048/3072/4096; y formatos PNG, BMP y JPG), cada uno cifrando, guardando, reabriendo, descifrando y comparando el SHA-256 del archivo recuperado. También prueba llaves equivocadas, hexadecimal inválido, matriz de Hill no invertible, `.cripto` alterado o truncado, archivos que no son imagen y protección contra sobrescritura.
 
 PruebaModos utiliza `imagen.png`. PruebaGeneral y PruebaFinal cubren 72 combinaciones de cifrado y formatos (40 básicas y 32 adicionales), además de casos de error y generación de vistas previas. La prueba manual del menú con AES-256 CBC recuperó los 174390 bytes originales y produjo el mismo SHA-256 comprobado externamente con PowerShell:
 
@@ -196,5 +216,4 @@ Las pruebas de recuperación no constituyen una auditoría de seguridad ni susti
 
 ## Pendientes de entrega
 
-- Integración de la interfaz gráfica general y pruebas de interacción (selección de archivos, configuración, llaves, vista original y recuperada, guardado y errores).
 - Reporte académico: fundamentos matemáticos, modos de operación, generación y validación de llaves, ventajas, limitaciones y comparación de rendimiento.
