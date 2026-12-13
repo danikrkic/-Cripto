@@ -87,6 +87,31 @@ public class AES implements CifradoBloque {
         return descifrador.doFinal(bloque);
     }
 
+    // Agregar padding PKCS#7 utilizando la clase compartida
+    public static byte[] agregarPadding(byte[] datos) {
+
+        if (datos == null) {
+            throw new IllegalArgumentException(
+                "Los datos no pueden ser nulos"
+            );
+        }
+
+        return Padding.agregar(datos, TAM_BLOQUE);
+    }
+
+    // Eliminar y validar el padding PKCS#7
+    public static byte[] quitarPadding(byte[] datos) {
+
+        if (datos == null) {
+            throw new IllegalArgumentException(
+                "Los datos no pueden ser nulos"
+            );
+        }
+
+        return Padding.quitar(datos, TAM_BLOQUE);
+    }
+
+
     private void validarBloque(byte[] bloque) {
         if (bloque == null || bloque.length != TAM_BLOQUE) {
             throw new IllegalArgumentException(
