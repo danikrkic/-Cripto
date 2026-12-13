@@ -2,6 +2,12 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import javax.imageio.ImageIO;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.Iterator;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 
 public class Imagen {
     // Leer una imagen
@@ -61,4 +67,80 @@ public class Imagen {
     public static void guardar(BufferedImage imagen, String ruta) throws IOException {
         ImageIO.write(imagen, "png", new File(ruta));
     }
+
+    // Leer los bytes originales sin modificar el formato
+    public static byte[] leerBytes(String ruta)
+            throws IOException {
+
+        return Files.readAllBytes(Path.of(ruta));
+    }
+
+    // Obtener el tamaño del archivo en bytes
+    public static long obtenerTamano(String ruta)
+            throws IOException {
+
+        return Files.size(Path.of(ruta));
+    }
+
+    // Detectar el formato real de la imagen
+    public static String obtenerFormato(String ruta)
+            throws IOException {
+
+        try (ImageInputStream entrada =
+                ImageIO.createImageInputStream(new File(ruta))) {
+
+            if (entrada == null) {
+
+                throw new IOException(
+                    "No se pudo abrir la imagen"
+                );
+            }
+
+            Iterator<ImageReader> lectores =
+                ImageIO.getImageReaders(entrada);
+
+            if (!lectores.hasNext()) {
+
+                throw new IOException(
+                    "Formato de imagen no reconocido"
+                );
+            }
+
+            ImageReader lector = lectores.next();
+
+            try {
+
+                String formato = lector.getFormatName()
+                    .toLowerCase(java.util.Locale.ROOT);
+
+                if (!formato.equals("bmp")
+                    && !formato.equals("png")
+                    && !formato.equals("jpeg")
+                    && !formato.equals("jpg")) {
+
+                    throw new IOException(
+                        "Formato de imagen no permitido"
+                    );
+                }
+
+                return formato.equals("jpg") ? "jpeg" : formato;
+
+            } finally {
+
+                lector.dispose();
+            }
+        }
+    }
+
+    // Guardar los bytes sin recodificar la imagen
+    public static void guardarBytes(byte[] datos, String ruta)
+            throws IOException {
+
+        Files.write(
+            Path.of(ruta),
+            datos,
+            StandardOpenOption.CREATE_NEW
+        );
+    }
+
 }

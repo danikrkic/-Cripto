@@ -1,0 +1,23 @@
+# Archivos compilados y directorios de salida
+*.class
+/build/
+/out/
+
+# Llaves y datos cifrados generados localmente
+*.key
+*.pem
+*.der
+*.cripto
+
+# Archivos de prueba generados por el programa
+/cifrada.png
+/descifrada.png
+/vista.png
+/recuperada.jpg
+/recuperada.png
+/recuperada.bmp
+/recuperada.jpeg
+
+# Archivos locales de sistema y editor
+.DS_Store
+Thumbs.db

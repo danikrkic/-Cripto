@@ -1,3 +1,5 @@
+import java.security.SecureRandom;
+
 public class Hill implements CifradoBloque {
 
     private static final int MOD = 256;
@@ -38,6 +40,31 @@ public class Hill implements CifradoBloque {
         inversa = calcularInversa(llave);
     }
 
+    // Generar una matriz invertible modulo 256
+    public static int[][] generarLlave() {
+        SecureRandom aleatorio = new SecureRandom();
+        int[][] matriz = new int[3][3];
+
+        do {
+            for (int i = 0; i < 3; i++) {
+                for (int j = 0; j < 3; j++) {
+                    matriz[i][j] = aleatorio.nextInt(MOD);
+                }
+            }
+        } while (mcd(determinante(matriz), MOD) != 1);
+
+        return matriz;
+    }
+
+    // Obtener una copia de la matriz llave
+    public int[][] getLlave() {
+        int[][] copia = new int[3][3];
+        for (int i = 0; i < 3; i++) {
+            copia[i] = llave[i].clone();
+        }
+        return copia;
+    }
+
     @Override
     public int tamBloque() {
         return 3;
@@ -54,7 +81,7 @@ public class Hill implements CifradoBloque {
     }
 
     // Calcular determinante de una matriz 3x3
-    private int determinante(int[][] m) {
+    private static int determinante(int[][] m) {
 
         return m[0][0] * (m[1][1]*m[2][2] - m[1][2]*m[2][1])
              - m[0][1] * (m[1][0]*m[2][2] - m[1][2]*m[2][0])
@@ -62,7 +89,7 @@ public class Hill implements CifradoBloque {
     }
 
     // Calcular MCD
-    private int mcd(int a, int b) {
+    private static int mcd(int a, int b) {
 
         while (b != 0) {
             int residuo = a % b;

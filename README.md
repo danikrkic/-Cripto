@@ -1,264 +1,200 @@
-
 # Cifrador de imágenes en Java
 
-Proyecto final de la materia de Criptografía, cuyo objetivo es desarrollar una aplicación que permita cifrar y descifrar imágenes utilizando los algoritmos Hill, AES y DES, mediante los modos de operación ECB, CBC y CFB.
+Proyecto final de Introducción a la Criptografía. Permite cifrar y descifrar archivos de imagen mediante Hill, DES, AES y RSA, generar y validar llaves, conservar los datos cifrados y verificar la recuperación mediante SHA-256.
 
-## Funcionamiento del proyecto
-
-El programa trabaja directamente con los componentes RGB de los píxeles de una imagen. Cada componente tiene un valor entre 0 y 255 y ocupa un byte.
-
-El proceso consiste en:
-
-1. Cargar la imagen original.
-2. Obtener las dimensiones de la imagen.
-3. Extraer los componentes RGB de cada píxel.
-4. Almacenar los valores en un arreglo de bytes.
-5. Aplicar el algoritmo y modo de operación seleccionado.
-6. Reconstruir la imagen con los datos obtenidos.
-7. Guardar la imagen resultante en formato PNG.
-
-## Algoritmos y modos de operación
-
-| Algoritmo | ECB | CBC | CFB | Tamaño del bloque |
-|---|---|---|---|---|
-| Hill | Implementado | Pendiente | Pendiente | 3 bytes |
-| AES | Por integrar | Pendiente | Pendiente | 16 bytes |
-| DES | Por integrar | Pendiente | Pendiente | 8 bytes |
-
-## Avances del proyecto
-
-- [x] Lectura de imágenes.
-- [x] Obtención de las dimensiones de una imagen.
-- [x] Extracción de los componentes RGB.
-- [x] Almacenamiento de píxeles en arreglos de bytes.
-- [x] Reconstrucción de imágenes.
-- [x] Almacenamiento de imágenes en formato PNG.
-- [x] Creación de una interfaz común para los algoritmos.
-- [x] Implementación del cifrado y descifrado Hill.
-- [x] Implementación del modo ECB.
-- [x] Verificación de los datos RGB después del descifrado.
-- [ ] Confirmar las pruebas de matrices llave personalizadas en Hill.
-- [ ] Implementación del modo CBC.
-- [ ] Implementación del modo CFB.
-- [ ] Integración del algoritmo AES.
-- [ ] Integración del algoritmo DES.
-- [ ] Implementación del padding.
-- [ ] Almacenamiento de los datos cifrados.
-- [ ] Desarrollo de la interfaz gráfica.
-- [ ] Pruebas de funcionamiento finales.
-
-## Estructura del proyecto
-
-| Archivo | Descripción | Responsable |
-|---|---|---|
-| Imagen.java | Manipulación de imágenes y componentes RGB. | Ambos |
-| CifradoBloque.java | Interfaz común para los algoritmos de cifrado. | Ambos |
-| Main.java | Programa principal y pruebas de funcionamiento. | Ambos |
-| Hill.java | Implementación del algoritmo Hill módulo 256. | Alberto |
-| Modos.java | Implementación de los modos ECB, CBC y CFB. | Alberto |
-| AES.java | Implementación del algoritmo AES. | Compañero |
-| DES.java | Implementación del algoritmo DES. | Compañero |
-| ArchivoCifrado.java | Almacenamiento de los datos cifrados. | Compañero |
-| Ventana.java | Interfaz gráfica del programa. | Ambos |
-
-## Archivos compartidos
-
-Para evitar la duplicación de código y facilitar la integración de los algoritmos, se utilizarán los siguientes archivos en común.
-
-### Imagen.java
-
-Contiene los métodos necesarios para manipular imágenes, independientemente del algoritmo de cifrado seleccionado.
-
-| Método | Función |
-|---|---|
-| cargar() | Carga una imagen desde una ruta. |
-| extraerRGB() | Extrae los componentes RGB en un arreglo de bytes. |
-| reconstruir() | Reconstruye una imagen a partir de un arreglo de bytes. |
-| guardar() | Guarda una imagen en formato PNG. |
-
-No es necesario implementar nuevamente estos métodos en los archivos correspondientes a Hill, AES o DES.
-
-### CifradoBloque.java
-
-Es una interfaz que establece los métodos que deben implementar los tres algoritmos de cifrado.
-
-```java
-import java.security.GeneralSecurityException;
-
-public interface CifradoBloque {
-
-    int tamBloque();
-
-    byte[] cifrarBloque(byte[] bloque)
-            throws GeneralSecurityException;
-
-    byte[] descifrarBloque(byte[] bloque)
-            throws GeneralSecurityException;
-}
-```
-
-Descripción de los métodos:
-
-- tamBloque(): devuelve el tamaño del bloque en bytes.
-- cifrarBloque(): recibe un bloque y devuelve el bloque cifrado.
-- descifrarBloque(): recibe un bloque cifrado y devuelve el bloque original.
-
-Cada algoritmo deberá implementar esta interfaz:
-
-```java
-public class Hill implements CifradoBloque
-```
-
-```java
-public class AES implements CifradoBloque
-```
-
-```java
-public class DES implements CifradoBloque
-```
-
-Esto permitirá utilizar cualquiera de los tres algoritmos sin modificar la implementación de los modos de operación.
-
-### Modos.java
-
-Contiene los modos de operación que utilizarán los tres algoritmos:
-
-- ECB (Electronic Codebook).
-- CBC (Cipher Block Chaining).
-- CFB (Cipher Feedback).
-
-Los modos de operación se implementarán una sola vez y funcionarán independientemente del algoritmo seleccionado.
-
-Actualmente se encuentra implementado ECB.
-
-Ejemplo de uso:
-
-```java
-// Cifrar
-byte[] cifrados = Modos.ECB(datos, hill, true);
-
-// Descifrar
-byte[] descifrados = Modos.ECB(datosCifrados, hill, false);
-```
-
-Cuando AES y DES estén implementados, podrán utilizar los mismos métodos, siempre que los datos tengan el tamaño adecuado.
-
-Por lo tanto, no es necesario implementar los modos de operación dentro de cada algoritmo.
-
-### Main.java
-
-Es el archivo principal del programa. Actualmente se utiliza para realizar pruebas de lectura, cifrado, descifrado y reconstrucción de imágenes.
-
-Posteriormente permitirá integrar las diferentes funcionalidades del proyecto.
-
-## Implementación de Hill
-
-El algoritmo Hill utiliza una matriz llave de 3x3 y trabaja con aritmética modular.
-
-Como cada componente RGB tiene 256 valores posibles, se utiliza módulo 256.
-
-Cifrado:
-
-C = K * P mod 256
-
-Descifrado:
-
-P = K^(-1) * C mod 256
-
-Donde:
-
-- K: matriz llave.
-- P: píxel original.
-- C: píxel cifrado.
-- K^(-1): matriz inversa modular.
-
-Para que una matriz llave sea válida, su determinante debe ser coprimo con 256.
-
-La implementación contempla:
-
-- Multiplicación de matriz por vector.
-- Cálculo del determinante.
-- Cálculo del máximo común divisor.
-- Cálculo del inverso multiplicativo.
-- Cálculo de la matriz inversa modular.
-- Validación de matrices llave.
-
-## Integración de AES y DES
-
-Los algoritmos AES y DES deberán implementar la interfaz CifradoBloque y trabajar únicamente con bloques individuales.
-
-| Característica | AES | DES |
-|---|---|---|
-| Tamaño del bloque | 16 bytes | 8 bytes |
-| Tamaño de la llave | 128, 192 o 256 bits | 56 bits efectivos |
-| Tipo de cifrado | Simétrico | Simétrico |
-
-En caso de utilizar la biblioteca javax.crypto de Java, se utilizarán las siguientes configuraciones para procesar bloques individuales:
-
-- AES/ECB/NoPadding
-- DES/ECB/NoPadding
-
-Los modos de operación completos se manejarán desde Modos.java.
-
-El padding, cuando sea necesario, se manejará fuera de los algoritmos.
-
-## Tecnologías utilizadas
-
-- Java 21 (LTS).
-- Java Swing (para la futura interfaz gráfica).
-- BufferedImage.
-- ImageIO.
-- Java Cryptography Architecture (JCA).
-- Git y GitHub.
+**Estado:** núcleo criptográfico y menú de terminal funcionales. Interfaz gráfica general pendiente de integración.
 
 ## Requisitos
 
-- Tener instalado el JDK 21 o superior (por ejemplo, Eclipse Temurin 21). Verificar con `java -version` y `javac -version`.
-- Contar con una imagen llamada imagen.png para realizar las pruebas.
-- Tener los archivos Java dentro de la misma carpeta.
+- JDK 21 o superior (`java -version` y `javac -version`).
+- No se requieren bibliotecas externas ni Maven.
+- Formatos admitidos: BMP, PNG, JPG y JPEG. El formato se detecta por el contenido, no solamente por la extensión.
+
+## Algoritmos
+
+| Algoritmo | Llave | Bloque | Modos | Relleno |
+|---|---|---|---|---|
+| Hill | Matriz 3 × 3 módulo 256 (9 bytes) | 3 B | ECB, CBC, CFB | PKCS#7 en ECB/CBC |
+| DES | 8 bytes, 56 bits efectivos | 8 B | ECB, CBC, CFB | PKCS#7 en ECB/CBC |
+| AES | 128, 192 o 256 bits | 16 B | ECB, CBC, CFB | PKCS#7 en ECB/CBC |
+| RSA | 2048, 3072 o 4096 bits | 256, 384 o 512 B de salida | OAEP (no aplica ECB/CBC/CFB) | OAEP con SHA-256 y MGF1-SHA-256 |
+
+Hill requiere una matriz invertible módulo 256: MCD(det(K), 256) = 1. AES y DES utilizan las primitivas de bloque de Java con NoPadding; Modos.java implementa el encadenamiento. RSA genera los primos con BigInteger y SecureRandom, calcula el módulo y el inverso modular del exponente público 65537, y utiliza Cipher para OAEP. La capacidad de entrada de RSA-OAEP es k − 66 bytes, donde k es el tamaño del módulo en bytes.
+
+## Funcionamiento
+
+1. Se lee y valida el archivo de imagen, sin recodificar sus bytes.
+2. Se selecciona el algoritmo, el modo (si corresponde) y la llave.
+3. Se genera un IV para CBC o CFB; ECB y RSA no lo necesitan.
+4. Se aplica PKCS#7 para ECB/CBC; CFB admite un último segmento parcial.
+5. Se cifra y se encapsulan los resultados en un archivo `.cripto`.
+6. Se descifra usando los metadatos del archivo y la llave correspondiente.
+7. Se comprueba la longitud y el SHA-256 antes de devolver los bytes recuperados.
+8. Se guarda la imagen original byte por byte, preservando formato y metadatos.
+
+La extracción RGB y las dimensiones sirven para análisis y visualización. No se sustituye el archivo original por una reconstrucción RGB. La vista previa del cifrado representa los primeros 262144 bytes como muestras en escala de grises; es ilustrativa y no sirve para descifrar.
+
+## Estructura y responsabilidades técnicas
+
+| Archivo | Responsabilidad |
+|---|---|
+| CifradoBloque.java | Contrato común de Hill, DES y AES: tamaño, cifrado y descifrado de un bloque. |
+| Hill.java, DES.java, AES.java | Primitivas de cifrado y administración propia de llaves. |
+| RSA.java | Generación, validación, importación/exportación de llaves y cifrado RSA-OAEP. |
+| Modos.java | ECB, CBC, CFB y generación de IV. |
+| Padding.java | Agregar y validar/eliminar PKCS#7. |
+| Imagen.java | Carga, RGB, reconstrucción, formato real y lectura/escritura de bytes. |
+| Hash.java | SHA-256 binario y hexadecimal. |
+| LlavesSimetricas.java | API común de llaves Hill, DES y AES. |
+| ArchivoCifrado.java | Formato binario, lectura, escritura y validación estructural. |
+| GestorCifrado.java | Coordina cifrado y descifrado, modos, llaves y comprobación de recuperación. |
+| Visualizacion.java | Previsualización de los bytes cifrados. |
+| Main.java | Menú de terminal de demostración. |
+| AESPrueba.java, DESPrueba.java, RSAPrueba.java | Pruebas de algoritmos individuales. |
+| PruebaModos.java, PruebaArchivos.java, PruebaGeneral.java, PruebaFinal.java | Pruebas de integración y validaciones. |
+
+La interfaz gráfica deberá llamar a GestorCifrado y los servicios compartidos, sin duplicar la lógica de los algoritmos. Se conserva el trabajo de los integrantes en el historial de Git.
 
 ## Compilación y ejecución
 
-Compilar los archivos:
+Desde la raíz del repositorio, en PowerShell:
 
-```bash
-javac --release 21 *.java
+```powershell
+New-Item -ItemType Directory -Force -Path .\build | Out-Null
+$fuentes = @(Get-ChildItem -File -Filter *.java | ForEach-Object { $_.FullName })
+javac -encoding UTF-8 --release 21 -d .\build @fuentes
+if ($LASTEXITCODE -eq 0) { java -cp .\build Main }
 ```
 
-La opción `--release 21` garantiza que el código se compile contra la API de Java 21, aunque se use un JDK más nuevo.
-
-Ejecutar el programa:
+En Linux o macOS:
 
 ```bash
-java Main
+mkdir -p build
+javac -encoding UTF-8 --release 21 -d build *.java
+java -cp build Main
 ```
 
-Actualmente, el programa genera los siguientes archivos:
+El menú permite generar llaves, cifrar, descifrar, consultar imágenes y archivos cifrados y guardar vistas previas. Para no llenar el repositorio con resultados, ejecutar desde otra carpeta de trabajo usando la ruta absoluta del directorio build como classpath.
 
-- cifrada.png: imagen después del cifrado.
-- descifrada.png: imagen recuperada después del descifrado.
+### Ejemplo desde el menú (AES-256 CBC)
 
-El resultado esperado en consola es:
+Con una copia de `imagen.png` en la carpeta de trabajo:
+
+| Operación | Entradas en orden |
+|---|---|
+| Generar llave | `1`, `3`, `256`, `aes.key` |
+| Consultar imagen | `4`, `imagen.png` |
+| Cifrar | `2`, `imagen.png`, `3`, `CBC`, `aes.key`, `imagen.cripto` |
+| Consultar archivo cifrado | `5`, `imagen.cripto` |
+| Vista previa | `6`, `imagen.cripto`, `vista.png` |
+| Descifrar | `3`, `imagen.cripto`, `aes.key`, `recuperada.jpg` |
+| Salir | `0` |
+
+Introducir cada valor por separado. La imagen de ejemplo del repositorio contiene JPEG aunque su extensión sea PNG; por eso se guarda recuperada con extensión JPG. Si se usan otros archivos, ajustar la extensión al formato real. Los archivos de salida no se sobrescriben automáticamente. Es necesario introducir un nombre de archivo, no solo un directorio.
+
+## API para integrar la interfaz gráfica
+
+Los siguientes fragmentos están destinados a métodos que manejen IOException, GeneralSecurityException e IllegalArgumentException. Importar java.nio.file.Path, java.awt.image.BufferedImage y, si se decodifica desde memoria, java.io.ByteArrayInputStream y javax.imageio.ImageIO.
+
+### Hill, DES y AES
+
+```java
+byte[] llave = LlavesSimetricas.generar("AES", 256);
+LlavesSimetricas.guardar("AES", llave, Path.of("aes.key"));
+ArchivoCifrado archivo = GestorCifrado.cifrar(
+    Path.of("imagen.png"), "AES", "CBC", llave);
+archivo.guardar(Path.of("imagen.cripto"));
+
+ArchivoCifrado leido = ArchivoCifrado.cargar(Path.of("imagen.cripto"));
+byte[] importada = LlavesSimetricas.cargar(leido.getAlgoritmo(), Path.of("aes.key"));
+byte[] recuperada = GestorCifrado.descifrar(leido, importada);
+Imagen.guardarBytes(recuperada, "recuperada.jpg");
+```
+
+Usar los nombres exactos `Hill`, `DES`, `AES`, y modos `ECB`, `CBC`, `CFB`. La generación recibe 72 para Hill (representación de la matriz, no nivel de seguridad), 56 para DES y 128/192/256 para AES. Las llaves simétricas también pueden representarse con `LlavesSimetricas.aHex(llave)` e introducirse con `LlavesSimetricas.desdeHex(algoritmo, texto)`.
+
+### RSA
+
+```java
+RSA rsa = new RSA(2048);
+rsa.guardarLlaves(Path.of("publica.key"), Path.of("privada.key"));
+ArchivoCifrado archivoRSA = GestorCifrado.cifrar(
+    Path.of("imagen.png"), RSA.cargarPublica(Path.of("publica.key")));
+archivoRSA.guardar(Path.of("imagen_rsa.cripto"));
+
+ArchivoCifrado leidoRSA = ArchivoCifrado.cargar(Path.of("imagen_rsa.cripto"));
+byte[] recuperadaRSA = GestorCifrado.descifrar(
+    leidoRSA, RSA.cargarPrivada(Path.of("privada.key")));
+Imagen.guardarBytes(recuperadaRSA, "recuperada_rsa.jpg");
+```
+
+RSA utiliza una llave pública X.509 y una privada PKCS#8, ambas en DER binario. No ofrecer selector ECB/CBC/CFB para RSA. El método de descifrado utiliza el algoritmo y modo almacenados, no una nueva selección del usuario.
+
+### Datos para la interfaz
+
+| Operación | Método |
+|---|---|
+| Imagen original | `Imagen.cargar(ruta)` |
+| Formato / tamaño / bytes | `Imagen.obtenerFormato(ruta)`, `Imagen.obtenerTamano(ruta)`, `Imagen.leerBytes(ruta)` |
+| RGB | `Imagen.extraerRGB(imagen)` |
+| Dimensiones | `imagen.getWidth()`, `imagen.getHeight()` |
+| Imagen recuperada en memoria | `ImageIO.read(new ByteArrayInputStream(recuperada))` |
+| Vista previa cifrada | `Visualizacion.crear(archivo.getDatos())` |
+| Hash hexadecimal | `Hash.calcularSHA256(datos)` |
+| Comparar recuperación con original | `Hash.comparar(original, recuperada)` |
+| Metadatos del cifrado | `getAlgoritmo()`, `getModo()`, `getBits()`, `getNombre()`, `getFormato()`, `getLongitudOriginal()`, `getIV()`, `getHash()`, `getDatos()` de ArchivoCifrado |
+
+El SHA-256 esperado se obtiene de `archivo.getHash()` (32 bytes); para mostrarlo, utilizar `HexFormat.of().formatHex(archivo.getHash())`. Guardar los bytes recuperados, no una imagen recodificada por ImageIO. La ruta de salida debe ser elegida por el usuario, no derivada automáticamente de un nombre de archivo no confiable. Para Swing, usar SwingWorker para cifrado, descifrado y generación de llaves, evitando bloquear el hilo de eventos. Mostrar errores claros y no guardar resultados que no hayan superado las validaciones.
+
+## Formato de archivo .cripto, versión 1
+
+DataOutputStream/DataInputStream (enteros de 4 bytes big-endian):
+
+| Campo en orden | Representación |
+|---|---|
+| Identificador | int 0x43525054 (CRPT) |
+| Versión | int 1 |
+| Algoritmo, modo, nombre original y formato real | cuatro writeUTF (UTF modificado de Java, cada uno con prefijo de longitud de 2 bytes) |
+| Bits de llave, longitud original y longitud IV | tres int |
+| IV | bytes (0 para ECB y RSA) |
+| SHA-256 original | 32 bytes |
+| Longitud cifrada | int |
+| Contenido cifrado | bytes |
+
+No almacena llaves secretas ni privadas. El límite actual de contenido cifrado es 64 MiB; el tamaño de entrada admisible depende del algoritmo y la expansión de datos. Los metadatos (incluido el nombre original y hash) no están cifrados ni autenticados.
+
+## Pruebas
+
+Después de compilar, ejecutar desde la raíz del repositorio:
+
+```powershell
+java -cp .\build AESPrueba
+java -cp .\build DESPrueba
+java -cp .\build RSAPrueba
+java -cp .\build PruebaModos
+java -cp .\build PruebaArchivos
+java -cp .\build PruebaGeneral
+java -cp .\build PruebaFinal
+```
+
+PruebaModos utiliza `imagen.png`. PruebaGeneral y PruebaFinal cubren 72 combinaciones de cifrado y formatos (40 básicas y 32 adicionales), además de casos de error y generación de vistas previas. La prueba manual del menú con AES-256 CBC recuperó los 174390 bytes originales y produjo el mismo SHA-256 comprobado externamente con PowerShell:
 
 ```text
-Imagen cifrada correctamente
-Imagen descifrada correctamente
-Datos RGB iguales: true
+8fabc5664539051d1ea18b6c4ec1dd5200fc8db6242e31d94db1faa9758168e7
 ```
 
-El valor true indica que los componentes RGB recuperados son iguales a los originales.
+Las pruebas de recuperación no constituyen una auditoría de seguridad ni sustituyen vectores conocidos de todos los modos. Los tiempos de ejecuciones individuales no son benchmarks controlados.
 
-## Consideraciones
+## Limitaciones y seguridad
 
-- Se utiliza el formato PNG para evitar pérdidas en los valores RGB.
-- Actualmente no se conserva la transparencia ni los metadatos de la imagen original.
-- Los algoritmos trabajan con arreglos de bytes.
-- ECB puede conservar patrones visuales de la imagen original.
-- CBC y CFB utilizarán vectores de inicialización (IV).
-- Se deberán conservar los datos cifrados adicionales cuando se utilice padding.
-- Los archivos compartidos no deben modificarse sin comunicar los cambios al otro integrante.
-- El proyecto tiene fines académicos, ya que Hill y DES no se consideran seguros actualmente para proteger información sensible.
+- Proyecto académico: Hill es lineal y DES tiene un espacio de llaves insuficiente para uso moderno. ECB revela la repetición de bloques; CBC y CFB no proporcionan autenticación por sí solos. El IV debe generarse para cada cifrado.
+- RSA-OAEP directo por bloques es costoso. En aplicaciones reales se prefiere cifrado híbrido con AES-GCM y RSA-OAEP para proteger la llave AES.
+- SHA-256 verifica la recuperación frente a una referencia esperada; el hash del encabezado no está autenticado. El archivo no ofrece protección criptográfica integral frente a modificaciones intencionadas.
+- Los archivos de llave privados y simétricos se guardan sin contraseña. No compartirlos ni versionarlos. Conservar las llaves necesarias para recuperar archivos existentes.
+- La vista previa en escala de grises no es un archivo cifrado recuperable ni demuestra por sí sola la seguridad de los modos. Para estudiar patrones visuales de ECB se necesita una demostración adicional sobre RGB.
+- La carga y el procesamiento utilizan arreglos en memoria; no son adecuados para archivos arbitrariamente grandes.
 
-## Estado del proyecto
+## Pendientes de entrega
 
-Actualmente en desarrollo.
+- Integración de la interfaz gráfica general y pruebas de interacción (selección de archivos, configuración, llaves, vista original y recuperada, guardado y errores).
+- Reporte académico: fundamentos matemáticos, modos de operación, generación y validación de llaves, ventajas, limitaciones y comparación de rendimiento.
